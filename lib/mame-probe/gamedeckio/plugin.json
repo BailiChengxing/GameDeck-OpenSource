@@ -1,0 +1,10 @@
+{
+  "plugin": {
+    "name": "gamedeckio",
+    "description": "GameDeck MAME input schema probe",
+    "version": "1.0.0",
+    "author": "GameDeck",
+    "type": "plugin",
+    "start": "true"
+  }
+}

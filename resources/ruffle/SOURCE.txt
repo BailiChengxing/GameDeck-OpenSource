@@ -1,0 +1,17 @@
+Ruffle Web 0.8.0
+Release: https://github.com/ruffle-rs/ruffle/releases/tag/v0.8.0
+Asset: ruffle-0.8.0-web-selfhosted.zip
+Asset SHA-256: 9C08A0220A79DBE410435499D576D7CE6D0F146B4691CEB1E4E4D46ED2CF0BC4
+Published: 2026-11-19
+License: MIT OR Apache-2.0 (see LICENSE_MIT and LICENSE_APACHE)
+
+Source maps were intentionally omitted from the bundled runtime.
+
+Ruffle Desktop 0.8.0
+File: ruffle.exe
+File version: 0.8.0
+Asset SHA-256: 9F92A16C183B947778E51A95AD2CFB0D4CC35C27D0B51D0DDACD5F6F21546EBA
+License: MIT OR Apache-2.0 (see LICENSE_MIT and LICENSE_APACHE)
+
+The desktop executable is launched as an external player for the separate
+“Ruffle” SWF player option. It does not replace the built-in web runtime.

@@ -1,0 +1,10 @@
+node_modules/
+dist/
+data/
+resources/coop/content/
+resources/coop/game profiles/
+resources/coop/handlers/
+*.log
+dist-fixed/
+test/.artifacts/
+resources/tools/download

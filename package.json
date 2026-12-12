@@ -1,0 +1,144 @@
+{
+  "name": "gamedeck",
+  "version": "1.5.0",
+  "description": "大屏游戏启动器",
+  "main": "main.js",
+  "private": true,
+  "author": "百里程星",
+  "license": "GPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/BailiChengxing/GameDeck.git"
+  },
+  "scripts": {
+    "check:boundaries": "node scripts/check-native-boundaries.js",
+    "build:icon": "npm run check:boundaries && node scripts/build-icon-extractor.js",
+    "build:japanese-locale": "node scripts/build-japanese-locale.js",
+    "build:native": "npm run check:boundaries && node scripts/build-input-bridge.js && node scripts/build-icon-extractor.js && node scripts/build-library-scanner.js",
+    "build:coop-host": "node scripts/build-coop-host.js",
+    "start": "npm run build:native && npm run build:coop-host && electron .",
+    "selftest": "npm run build:native && npm run build:coop-host && electron . --selftest",
+    "build:css": "tailwindcss -i ui/src/styles/tailwind.css -o ui/src/styles/tailwind.generated.css --minify",
+    "build:ui": "npm run plugins:core-keys && vite build --config ui/vite.config.mjs --configLoader native",
+    "plugins:core-keys": "node scripts/generate-plugin-core-keys.js",
+    "build": "npm run build:native && npm run build:coop-host && npm run build:css && npm run build:ui && electron-builder --win --x64 --dir",
+    "dist": "npm run build:native && npm run build:coop-host && electron-builder --win --x64 --dir",
+    "portable": "npm run build:native && npm run build:coop-host && electron-builder --win portable --x64",
+    "test:arcade": "node --test test/arcade.test.js",
+    "test:auxiliary-tools": "node --test test/auxiliary-tools.test.js",
+    "test:resources": "node --test test/resource-mode.test.js",
+    "test:theme": "node --test test/theme-bootstrap.test.js",
+    "test:coop": "node --test test/coop.test.js",
+    "test:coop-data-links": "node --test test/coop-data-links.test.js",
+    "test:config": "node --test test/config.test.js",
+    "test:data-layout": "node --test test/data-layout.test.js",
+    "test:deterministic-covers": "node --test test/deterministic-covers.test.js",
+    "test:mame-profiles": "node --test test/mame-input-profiles.test.js",
+    "test:library-import": "node --test test/library-import.test.js",
+    "test:library-layout": "node --test test/library-layout.test.js",
+    "test:licenses": "node --test test/licenses.test.js",
+    "test:ruffle-runtime": "node --test test/ruffle-runtime.test.js",
+    "test:library-scanner": "node --test test/library-scanner.test.js",
+    "test:scanner-cache": "node --test test/scanner-cache.test.js",
+    "test:marquee": "electron scripts/test-low-resource-marquee.js",
+    "test:icons": "node --test test/icons.test.js",
+    "test:invalid-shortcuts": "node --test test/invalid-shortcuts.test.js",
+    "test:plugins": "node --test test/plugins.test.js",
+    "test:autostart-ui": "npm run build:ui && electron scripts/test-autostart-switch.js",
+    "test:auxiliary-tools-ui": "npm run build:ui && electron scripts/test-auxiliary-tools-ui.js",
+    "test:coop-ui": "npm run build:ui && electron scripts/test-coop-ui.js",
+    "test:invalid-shortcut-ui": "npm run build:ui && electron scripts/test-invalid-shortcut-ui.js",
+    "test:mame-input-ui": "npm run build:ui && electron scripts/test-mame-input-ui.js",
+    "test:mame-input-i18n": "npm run build:ui && electron scripts/test-mame-input-i18n.js",
+    "smoke:mame-ctrlr": "node scripts/smoke-mame-ctrlr.js",
+    "smoke:coop-host": "node scripts/smoke-coop-host.js",
+    "test": "npm run build:native && npm run test:config && npm run test:data-layout && npm run test:deterministic-covers && npm run test:auxiliary-tools && npm run test:resources && npm run test:theme && npm run test:coop && npm run test:coop-data-links && npm run test:plugins && npm run test:arcade && npm run test:mame-profiles && npm run test:library-import && npm run test:library-layout && npm run test:licenses && npm run test:ruffle-runtime && npm run test:library-scanner && npm run test:scanner-cache && npm run test:invalid-shortcuts && npm run test:icons"
+  },
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@vitejs/plugin-react": "^6.1.2",
+    "electron": "44.7.0",
+    "electron-builder": "^26.18.0",
+    "framer-motion": "^14.10.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "vite": "^8.3.6"
+  },
+  "build": {
+    "appId": "com.local.gamedeck",
+    "productName": "GameDeck",
+    "artifactName": "GameDeck-${version}-${arch}.${ext}",
+    "asar": true,
+    "compression": "normal",
+    "electronDist": "node_modules/electron/dist",
+    "npmRebuild": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "lib/**/*",
+      "renderer/**/*",
+      "package.json"
+    ],
+    "extraResources": [
+      {
+        "from": "resources/flash",
+        "to": "flash"
+      },
+      {
+        "from": "resources/ruffle",
+        "to": "ruffle"
+      },
+      {
+        "from": "resources/sounds",
+        "to": "sounds"
+      },
+      {
+        "from": "resources/icon.ico",
+        "to": "icon.ico"
+      },
+      {
+        "from": "resources/native",
+        "to": "native"
+      },
+      {
+        "from": "resources/tools",
+        "to": "tools"
+      },
+      {
+        "from": "resources/licenses",
+        "to": "licenses"
+      },
+      {
+        "from": "resources/coop",
+        "to": "coop",
+        "filter": [
+          "**/*",
+          "!content",
+          "!content/**/*",
+          "!game profiles",
+          "!game profiles/**/*",
+          "!handlers",
+          "!handlers/**/*"
+        ]
+      }
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "icon": "resources/icon.ico",
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    }
+  },
+  "dependencies": {
+    "opencc-js": "^1.4.2"
+  }
+}

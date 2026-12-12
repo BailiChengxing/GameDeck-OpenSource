@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>GameDeck 开源与第三方许可</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fb;
+      --paper: #fff;
+      --text: #171a2b;
+      --muted: #5e6683;
+      --line: #dfe3ef;
+      --accent: #695bff;
+      --accent-soft: #eeecff;
+      --warning: #8d5900;
+      --warning-bg: #fff6df;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #090b15;
+        --paper: #111523;
+        --text: #f0f2ff;
+        --muted: #a5adc9;
+        --line: #262d42;
+        --accent: #9b8fff;
+        --accent-soft: #211d43;
+        --warning: #ffd287;
+        --warning-bg: #2a2111;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font: 15px/1.7 "Segoe UI Variable", "Microsoft YaHei UI", "PingFang SC", sans-serif;
+    }
+    main {
+      width: min(1120px, calc(100% - 32px));
+      margin: 28px auto 72px;
+    }
+    header, section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: clamp(20px, 4vw, 38px);
+      margin-bottom: 18px;
+      box-shadow: 0 16px 48px rgba(20, 25, 55, 0.07);
+    }
+    h1, h2, h3 { line-height: 1.25; }
+    h1 { margin: 0 0 10px; font-size: clamp(30px, 5vw, 48px); }
+    h2 { margin: 0 0 18px; font-size: 24px; }
+    h3 { margin: 24px 0 8px; font-size: 18px; }
+    p { margin: 10px 0; }
+    .eyebrow {
+      color: var(--accent);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .lead { max-width: 820px; color: var(--muted); font-size: 17px; }
+    .facts {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+      margin-top: 24px;
+    }
+    .fact {
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+    }
+    .fact strong { display: block; font-size: 16px; }
+    .fact span { color: var(--muted); font-size: 13px; }
+    nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 24px;
+    }
+    nav a, .button {
+      display: inline-block;
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      color: var(--text);
+      text-decoration: none;
+      background: var(--bg);
+    }
+    nav a:hover, .button:hover { border-color: var(--accent); color: var(--accent); }
+    a { color: var(--accent); overflow-wrap: anywhere; }
+    .notice {
+      margin: 18px 0;
+      padding: 14px 16px;
+      border-left: 4px solid var(--warning);
+      border-radius: 8px;
+      background: var(--warning-bg);
+      color: var(--text);
+    }
+    .table-wrap { overflow-x: auto; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+    th, td {
+      padding: 12px 10px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      vertical-align: top;
+    }
+    th {
+      color: var(--muted);
+      font-size: 12px;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--bg);
+      font-family: "Cascadia Mono", Consolas, monospace;
+      font-size: 0.92em;
+    }
+    ul { padding-left: 22px; }
+    li + li { margin-top: 7px; }
+    .license-links {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 10px;
+      padding: 0;
+      list-style: none;
+    }
+    .license-links li { margin: 0; }
+    .license-links a {
+      display: block;
+      height: 100%;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: var(--bg);
+      text-decoration: none;
+    }
+    .license-links a:hover { border-color: var(--accent); }
+    .license-links strong { display: block; color: var(--text); }
+    .license-links span { color: var(--muted); font-size: 13px; }
+    footer {
+      color: var(--muted);
+      text-align: center;
+      padding: 24px 12px;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="eyebrow">GameDeck · 离线许可记录</div>
+      <h1>开源与第三方许可</h1>
+      <p class="lead">
+        GameDeck 的原创源码、脚本、文档和项目自有资源采用 GNU GPL version 3
+        only。随包分发的第三方组件继续适用其各自许可证，不会被 GameDeck
+        的项目许可证替代。
+      </p>
+      <div class="facts">
+        <div class="fact"><strong>GameDeck 1.5.0</strong><span>项目许可证：GPL-3.0-only</span></div>
+        <div class="fact"><strong>Copyright (C) 2026 百里程星</strong><span>GameDeck 原创部分</span></div>
+        <div class="fact"><strong>2026-12-12</strong><span>本页最后更新日期</span></div>
+      </div>
+      <nav aria-label="页面目录">
+        <a href="#project-license">项目许可证</a>
+        <a href="#components">组件清单</a>
+        <a href="#source">对应源代码</a>
+        <a href="#third-party-files">许可证文本</a>
+        <a href="#proprietary">第三方运行资源</a>
+      </nav>
+    </header>
+
+    <section id="project-license">
+      <h2>GameDeck 项目许可证</h2>
+      <p>
+        GameDeck 原创部分以 <code>GPL-3.0-only</code> 分发。你可以复制、修改和
+        再分发这些内容，但必须遵守 GNU GPL version 3 的条款，包括向接收者提供
+        对应源代码、保留版权与许可证声明，并在分发修改版本时说明修改。
+      </p>
+      <p>
+        本页面中的许可证摘要仅用于快速说明。具有约束力的是完整许可证文本和各
+        组件随附的原始许可材料。
+      </p>
+      <p>
+        <a class="button" href="GAMEDECK-GPL-3.0.txt">打开完整 GNU GPLv3 文本</a>
+      </p>
+    </section>
+
+    <section id="components">
+      <h2>组件清单</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>组件</th>
+              <th>版本</th>
+              <th>许可证</th>
+              <th>来源</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>GameDeck</td>
+              <td>1.5.0</td>
+              <td>GPL-3.0-only</td>
+              <td><a href="https://github.com/BailiChengxing/GameDeck">GitHub 源码</a></td>
+            </tr>
+            <tr>
+              <td>Electron</td>
+              <td>44.7.0</td>
+              <td>MIT</td>
+              <td><a href="https://github.com/electron/electron/releases/tag/v44.7.0">Electron 44.7.0</a></td>
+            </tr>
+            <tr>
+              <td>Chromium 及 Electron 内附第三方组件</td>
+              <td>随 Electron 44.7.0</td>
+              <td>多种许可证</td>
+              <td><a href="ELECTRON-CHROMIUM-THIRD-PARTY-LICENSES.html">完整 Chromium 第三方许可清单</a></td>
+            </tr>
+            <tr>
+              <td>React / React DOM</td>
+              <td>19.3.1</td>
+              <td>MIT</td>
+              <td><a href="REACT-LICENSE.txt">许可证文本</a></td>
+            </tr>
+            <tr>
+              <td>Framer Motion</td>
+              <td>14.10.1</td>
+              <td>MIT</td>
+              <td><a href="FRAMER-MOTION-LICENSE.txt">许可证文本</a></td>
+            </tr>
+            <tr>
+              <td>Tailwind CSS</td>
+              <td>4.3.5</td>
+              <td>MIT</td>
+              <td><a href="TAILWIND-LICENSE.txt">许可证文本</a></td>
+            </tr>
+            <tr>
+              <td>OpenCC.js</td>
+              <td>1.4.2</td>
+              <td>MIT AND Apache-2.0</td>
+              <td><a href="OPENCC-THIRD-PARTY-LICENSES.md">许可证与第三方数据说明</a></td>
+            </tr>
+            <tr>
+              <td>Ruffle Web</td>
+              <td>0.8.0</td>
+              <td>MIT OR Apache-2.0</td>
+              <td><a href="https://github.com/ruffle-rs/ruffle/releases/tag/v0.8.0">Ruffle 0.8.0</a></td>
+            </tr>
+            <tr>
+              <td>Ruffle Desktop</td>
+              <td>0.8.0</td>
+              <td>MIT OR Apache-2.0</td>
+              <td><a href="https://github.com/ruffle-rs/ruffle/releases/tag/v0.8.0">Ruffle 0.8.0</a></td>
+            </tr>
+            <tr>
+              <td>Nucleus Co-op</td>
+              <td>2.4.2</td>
+              <td>GPLv3</td>
+              <td><a href="https://github.com/SplitScreen-Me/splitscreenme-nucleus">Nucleus Co-op 源码</a></td>
+            </tr>
+            <tr>
+              <td>GameDeckTools</td>
+              <td>1.0.0</td>
+              <td>MIT</td>
+              <td><a href="https://github.com/BailiChengxing/GameDeckTools">独立源码仓库</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="notice">
+        Vite、Tailwind CLI 和 Electron Builder 等构建工具用于生成发行物，
+        其工具代码不作为独立程序随 GameDeck 运行；其生成结果仍按各组件原始
+        许可证保留声明。
+      </p>
+    </section>
+
+    <section id="source">
+      <h2>对应源代码</h2>
+      <p>
+        获取与所安装 GameDeck 二进制对应的源代码时，应选择同一版本或同一 Git
+        标签，而不是仅下载最新主分支。对应源码包括构建应用、原生 C# 工具和
+        GameDeck.CoopHost 所需的项目源码与构建说明。
+      </p>
+      <ul>
+        <li>
+          GameDeck 源码：
+          <a href="https://github.com/BailiChengxing/GameDeck">https://github.com/BailiChengxing/GameDeck</a>
+        </li>
+        <li>
+          GameDeck 版本与发行包：
+          <a href="https://github.com/BailiChengxing/GameDeck/releases">https://github.com/BailiChengxing/GameDeck/releases</a>
+        </li>
+        <li>
+          GameDeckTools 独立源码：
+          <a href="https://github.com/BailiChengxing/GameDeckTools">https://github.com/BailiChengxing/GameDeckTools</a>
+        </li>
+        <li>
+          Ruffle Web 0.8.0 对应源码：
+          <a href="https://github.com/ruffle-rs/ruffle/tree/v0.8.0">https://github.com/ruffle-rs/ruffle/tree/v0.8.0</a>
+        </li>
+        <li>
+          Ruffle 0.8.0 对应源码：
+          <a href="https://github.com/ruffle-rs/ruffle/tree/v0.8.0">https://github.com/ruffle-rs/ruffle/tree/v0.8.0</a>
+        </li>
+        <li>
+          Nucleus Co-op 2.4.2 来源：
+          <a href="https://github.com/SplitScreen-Me/splitscreenme-nucleus">https://github.com/SplitScreen-Me/splitscreenme-nucleus</a>
+        </li>
+      </ul>
+    </section>
+
+    <section id="third-party-files">
+      <h2>随包许可证文本</h2>
+      <p>以下材料随本页面离线分发，可在不连接网络的情况下查看。</p>
+      <ul class="license-links">
+        <li><a href="GAMEDECK-GPL-3.0.txt"><strong>GameDeck / GPLv3</strong><span>GNU General Public License version 3</span></a></li>
+        <li><a href="ELECTRON-LICENSE.txt"><strong>Electron</strong><span>MIT License 与 Electron 版权声明</span></a></li>
+        <li><a href="ELECTRON-CHROMIUM-THIRD-PARTY-LICENSES.html"><strong>Chromium 第三方组件</strong><span>Electron 44.7.0 随附完整许可清单</span></a></li>
+        <li><a href="REACT-LICENSE.txt"><strong>React / React DOM</strong><span>MIT License 与版权声明</span></a></li>
+        <li><a href="FRAMER-MOTION-LICENSE.txt"><strong>Framer Motion</strong><span>MIT License 与版权声明</span></a></li>
+        <li><a href="TAILWIND-LICENSE.txt"><strong>Tailwind CSS</strong><span>MIT License 与版权声明</span></a></li>
+        <li><a href="OPENCC-LICENSE-MIT.txt"><strong>OpenCC.js · MIT</strong><span>JavaScript 实现许可证</span></a></li>
+        <li><a href="OPENCC-LICENSE-APACHE-2.0.txt"><strong>OpenCC.js · Apache-2.0</strong><span>OpenCC 数据许可证</span></a></li>
+        <li><a href="OPENCC-THIRD-PARTY-LICENSES.md"><strong>OpenCC 第三方说明</strong><span>opencc-data 等第三方材料</span></a></li>
+        <li><a href="RUFFLE-LICENSE-MIT.txt"><strong>Ruffle · MIT</strong><span>Ruffle 可选择许可证之一</span></a></li>
+        <li><a href="RUFFLE-LICENSE-APACHE-2.0.txt"><strong>Ruffle · Apache-2.0</strong><span>Ruffle 可选择许可证之一</span></a></li>
+        <li><a href="../coop/LICENSE-NUCLEUS-GPL-3.0.txt"><strong>Nucleus Co-op · GPLv3</strong><span>Nucleus 运行组件的随包许可证</span></a></li>
+        <li><a href="../coop/FORK-NOTICE.md"><strong>Nucleus 运行组件说明</strong><span>版本、来源与 GameDeck 宿主边界</span></a></li>
+        <li><a href="../ruffle/SOURCE.txt"><strong>Ruffle 来源记录</strong><span>版本、文件摘要与资产来源</span></a></li>
+      </ul>
+    </section>
+
+    <section id="proprietary">
+      <h2>第三方运行资源与非 GPL 内容</h2>
+      <p>
+        下列资源随当前兼容发行包提供，但不由 GameDeck 的 GPLv3 重新授权。
+        它们继续受原权利人条款约束：
+      </p>
+      <ul>
+        <li>
+          <strong>Adobe Flash Player：</strong>
+          <code>resources/flash/Flash Player.exe</code> 为第三方专有软件。
+          当前目录没有独立的随包许可证文本；GameDeck 不声明该程序属于开源软件
+          或 GPLv3 覆盖范围。
+        </li>
+        <li>
+          <strong>Nucleus 附带运行工具：</strong>
+          <code>resources/coop</code> 与 <code>resources/coop/utils</code>
+          内含 EasyHook、ProtoInput、SharpDX、NAudio、Newtonsoft.Json、
+          Jint、SDL2、AutoHotkey、x360ce 等第三方运行文件。部分组件可能采用
+          不同于 Nucleus GPLv3 的许可证。GameDeck 不重新授权这些组件；需要
+          精确条款时应查阅对应上游项目及 Nucleus 发行材料的原始声明。
+        </li>
+        <li>
+          <strong>GameDeckTools：</strong>
+          以预构建独立程序分发，源码位于其独立仓库。GameDeck 的项目许可证
+          不改变 GameDeckTools 自身及其依赖的许可状态。
+        </li>
+      </ul>
+      <p class="notice">
+        若未来确认某个第三方资源的许可证不允许随公开发行包分发，应更新发行包、
+        本页和相关测试，而不是仅修改 GameDeck 的根许可证。
+      </p>
+    </section>
+
+    <section>
+      <h2>免责声明</h2>
+      <p>
+        软件按许可证原文提供，不附带额外担保。各许可证中的责任限制、专利条款、
+        商标限制和终止条件仍适用。本页面为了方便阅读进行了整理，不修改任何
+        原始许可证，也不构成法律意见。
+      </p>
+    </section>
+
+    <footer>
+      GameDeck 1.5.0 · 离线许可记录 · 最后更新 2026-12-12
+    </footer>
+  </main>
+</body>
+</html>

@@ -1,0 +1,4 @@
+This DLL is a build of OpenXInput compiled with the OPENXINPUT_DISABLE_COM flag enabled.
+It help us fixing game crashs or controller restriction for Microslop Windows 11 
+victims. 
+Mostly useful for handlers using XInputPlus Xinput1_4.dll and/or Dinput8.dll.
