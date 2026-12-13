@@ -54,6 +54,8 @@ contextBridge.exposeInMainWorld('api', {
   chooseClockSound: () => invoke('settings:chooseClockSound'),
   clearClockSound: () => invoke('settings:clearClockSound'),
   setMusicAutoplay: (enabled) => invoke('settings:setMusicAutoplay', enabled),
+  setMusicAutoPause: (enabled) => invoke('settings:setMusicAutoPause', enabled),
+  setMusicVolume: (volume) => invoke('settings:setMusicVolume', volume),
   setFlashLauncher: (mode) => invoke('settings:setFlashLauncher', mode),
   setMameDisplayMode: (mode) => invoke('settings:setMameDisplayMode', mode),
   setShowPowerMenu: (visible) => invoke('settings:setShowPowerMenu', visible),
@@ -88,8 +90,15 @@ contextBridge.exposeInMainWorld('api', {
   moveWindowDrag: (point) => ipcRenderer.send('window:drag-move', point),
   endWindowDrag: () => ipcRenderer.send('window:drag-end'),
   quit: () => invoke('app:quit'),
-  launch: (id, engine, volume, mameDisplayMode, returnContext) =>
-    invoke('game:launch', { id, engine, volume, mameDisplayMode, returnContext }),
+  launch: (id, engine, volume, mameDisplayMode, returnContext, preserveLobbyAudio) =>
+    invoke('game:launch', {
+      id,
+      engine,
+      volume,
+      mameDisplayMode,
+      returnContext,
+      preserveLobbyAudio,
+    }),
   closeRuffle: (token) => invoke('ruffle:close', token),
   reloadRuffle: (token) => invoke('ruffle:reload', token),
   setRuffleControllerProfile: (token, profileId) =>
@@ -121,6 +130,7 @@ contextBridge.exposeInMainWorld('api', {
   closeExternalTrayMenu: (token) => invoke('external-menu:close', token),
   returnFromExternalTray: (token) => invoke('external-menu:return', token),
   listMusic: () => invoke('music:list'),
+  openMusicFolder: () => invoke('music:openFolder'),
   setGameTags: (id, tags) => invoke('game:setTags', { id, tags }),
   createTag: (name, color) => invoke('tag:create', { name, color }),
   renameTag: (id, name) => invoke('tag:rename', { id, name }),

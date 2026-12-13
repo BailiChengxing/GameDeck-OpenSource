@@ -35,6 +35,11 @@ Electron、Ruffle、Nucleus、React 等第三方组件继续适用各自许可�
 - 正式包已携带 C# 输入桥、图标提取器和原生系统桥，不要求目标机器安装编译工具
 - 目录扫描、快捷方式、电池和计划任务通过原生 C# sidecar 调用 Windows API
 
+### 特色功能
+
+- 手柄映射
+- 分屏游戏
+
 ![首页](img/首页.png)
 
 ---
@@ -64,7 +69,7 @@ Electron、Ruffle、Nucleus、React 等第三方组件继续适用各自许可�
 
 ![内置ruffle](img/内置ruffle.png)
 
-![内置ruffle](img/同屏游戏.png)
+![分屏游戏](img/分屏游戏.png)
 
 街机分类从 `街机游戏` 目录的直属子目录或目录快捷方式中发现 MAME 包。每个有效的 MAME 包必须包含 `mame.exe` 和 `roms`；旧版 MAMEUI 的 `mameui.exe` 仍兼容。可以放多个包，同一 ROM 集在不同包中会显示为独立卡片。
 
@@ -76,7 +81,7 @@ Electron、Ruffle、Nucleus、React 等第三方组件继续适用各自许可�
 
 ![手柄预设](img/手柄预设.png)
 
-![同屏预设](img/同屏预设.png)
+![分屏预设](img/分屏预设.png)
 
 ![街机键位](img/街机键位.png)
 

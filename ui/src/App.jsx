@@ -231,6 +231,8 @@ export default function App() {
   const music = useMusicPlayer({
     active: data?.config.sideCardMode === 'music',
     autoplay: data?.config.musicAutoplay === true,
+    autoPause: data?.config.musicAutoPause !== false,
+    volume: data?.config.musicVolume,
     refreshToken: musicRefreshToken,
     listMusic,
     onError: (message) => showToast(message, true),
@@ -428,26 +430,26 @@ export default function App() {
       }
       if (evt.type === 'coop-ready') {
         setCoopLaunch(null);
-        showToast('同屏游戏已启动');
+        showToast('分屏游戏已启动');
       }
       if (evt.type === 'coop-error') {
         music.resumeAfterGame();
         setCoopLaunch({
           gameId: evt.gameId,
           stage: 'error',
-          message: evt.message || '同屏启动失败',
+          message: evt.message || '分屏启动失败',
           logPath: evt.logPath || '',
         });
       }
       if (evt.type === 'coop-ended') {
         music.resumeAfterGame();
         setCoopLaunch(null);
-        showToast('同屏游戏已退出，欢迎回来');
+        showToast('分屏游戏已退出，欢迎回来');
       }
       if (evt.type === 'coop-cancelled') {
         music.resumeAfterGame();
         setCoopLaunch(null);
-        showToast('已取消同屏启动');
+        showToast('已取消分屏启动');
       }
       if (evt.type === 'state-patch' && evt.patch) {
         setData((current) => applyStatePatch(current, evt.patch));
@@ -1143,6 +1145,8 @@ export default function App() {
 
   const executeLaunch = useCallback(
     async (game, engine, mameDisplayMode) => {
+      const preserveLobbyAudio =
+        data?.config.musicAutoPause === false && music.playing === true;
       music.pauseForGame();
       showToast(`正在启动「${game.name}」…`);
       const activeGameId = document.activeElement?.dataset?.game || game.id;
@@ -1159,6 +1163,7 @@ export default function App() {
           ruffleVolume / 100,
           mameDisplayMode,
           returnContext,
+          preserveLobbyAudio,
         );
         if (result && result.ruffle && result.ruffle.token) {
           ruffleFocusRef.current = activeGameId;
@@ -1177,7 +1182,9 @@ export default function App() {
       category,
       categoryPage,
       currentHomePage,
+      data?.config.musicAutoPause,
       music.pauseForGame,
+      music.playing,
       music.resumeAfterGame,
       ruffleVolume,
       showToast,
@@ -1219,7 +1226,7 @@ export default function App() {
         .catch((error) => {
           if (alive) {
             lastCount = -1;
-            showToast(error?.message || '无法读取同屏启动状态', true);
+            showToast(error?.message || '无法读取分屏启动状态', true);
           }
         });
     };
@@ -1254,7 +1261,7 @@ export default function App() {
         const controllerCount = connectedControllerCount();
         const availability = await api.getCoopLaunchState(game.id, controllerCount);
         if (!availability?.available) {
-          throw new Error(availability?.reason || '当前无法启动同屏游戏。');
+          throw new Error(availability?.reason || '当前无法启动分屏游戏。');
         }
         await api.launchCoop(game.id, controllerCount, returnContext);
       } catch (error) {
@@ -1262,7 +1269,7 @@ export default function App() {
         setCoopLaunch({
           gameId: game.id,
           stage: 'error',
-          message: error?.message || '同屏启动失败。',
+          message: error?.message || '分屏启动失败。',
           logPath: '',
         });
       }
@@ -1297,7 +1304,7 @@ export default function App() {
             setCoopChoice({ gameId: game.id, availability }),
           )
           .catch((error) =>
-            showToast(error?.message || '无法读取同屏启动状态', true),
+            showToast(error?.message || '无法读取分屏启动状态', true),
           );
         return;
       }
@@ -2629,6 +2636,17 @@ export default function App() {
               onSetMusicAutoplay={(enabled) =>
                 mutate(api.setMusicAutoplay(enabled))
               }
+              onSetMusicAutoPause={(enabled) =>
+                mutate(api.setMusicAutoPause(enabled))
+              }
+              onSetMusicVolume={(volume) =>
+                mutate(api.setMusicVolume(volume))
+              }
+              onOpenMusicFolder={() =>
+                api.openMusicFolder().catch((error) => {
+                  showToast(error?.message || '打开音乐文件夹失败', true);
+                })
+              }
               onSetFlashLauncher={(mode) => mutate(api.setFlashLauncher(mode))}
               onSetMameDisplayMode={(mode) =>
                 mutate(api.setMameDisplayMode(mode))
@@ -2713,7 +2731,7 @@ export default function App() {
                   confirm: true,
                   delete: true,
                   confirmLabel: '删除',
-                  title: '删除同屏预设？',
+                  title: '删除分屏预设？',
                   sub: `「${game.name}」将恢复普通启动，GameDeck 不再引用该 handler；原始文件不会被删除。`,
                   onOk: () => mutate(api.deleteCoopPreset(game.id)),
                 })

@@ -37,6 +37,7 @@
     "test:library-import": "node --test test/library-import.test.js",
     "test:library-layout": "node --test test/library-layout.test.js",
     "test:licenses": "node --test test/licenses.test.js",
+    "test:music": "node --test test/music.test.js",
     "test:ruffle-runtime": "node --test test/ruffle-runtime.test.js",
     "test:library-scanner": "node --test test/library-scanner.test.js",
     "test:scanner-cache": "node --test test/scanner-cache.test.js",
@@ -52,7 +53,7 @@
     "test:mame-input-i18n": "npm run build:ui && electron scripts/test-mame-input-i18n.js",
     "smoke:mame-ctrlr": "node scripts/smoke-mame-ctrlr.js",
     "smoke:coop-host": "node scripts/smoke-coop-host.js",
-    "test": "npm run build:native && npm run test:config && npm run test:data-layout && npm run test:deterministic-covers && npm run test:auxiliary-tools && npm run test:resources && npm run test:theme && npm run test:coop && npm run test:coop-data-links && npm run test:plugins && npm run test:arcade && npm run test:mame-profiles && npm run test:library-import && npm run test:library-layout && npm run test:licenses && npm run test:ruffle-runtime && npm run test:library-scanner && npm run test:scanner-cache && npm run test:invalid-shortcuts && npm run test:icons"
+    "test": "npm run build:native && npm run test:config && npm run test:data-layout && npm run test:deterministic-covers && npm run test:auxiliary-tools && npm run test:resources && npm run test:theme && npm run test:coop && npm run test:coop-data-links && npm run test:plugins && npm run test:arcade && npm run test:mame-profiles && npm run test:library-import && npm run test:library-layout && npm run test:licenses && npm run test:music && npm run test:ruffle-runtime && npm run test:library-scanner && npm run test:scanner-cache && npm run test:invalid-shortcuts && npm run test:icons"
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",

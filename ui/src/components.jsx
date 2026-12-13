@@ -336,7 +336,7 @@ export function Onboarding({ onChoose, onCreate }) {
           <div className="onboard-step">
             <span className="idx">2</span>
             <span>
-              <b>游戏分屏</b> · 两个手柄分别控制两个游戏实例，同屏畅玩
+              <b>游戏分屏</b> · 两个手柄分别控制两个游戏实例，分屏畅玩
             </span>
           </div>
           <div className="onboard-step">
@@ -1373,6 +1373,9 @@ export function SettingsDrawer({
   onChooseCountdownSound,
   onClearCountdownSound,
   onSetMusicAutoplay,
+  onSetMusicAutoPause,
+  onSetMusicVolume,
+  onOpenMusicFolder,
   onSetFlashLauncher,
   onSetMameDisplayMode,
   onSetShowPowerMenu,
@@ -1415,6 +1418,10 @@ export function SettingsDrawer({
   const coverFillEnabled = data.config.coverFill === true;
   const colorfulDefaultIcons = data.config.colorfulDefaultIcons === true;
   const minimizeVisible = !!data.config.showMinimizeButton;
+  const musicVolume = Math.min(
+    100,
+    Math.max(0, Math.round(Number(data.config.musicVolume) || 0)),
+  );
   const restoreFocusRef = useRef(null);
 
   useEffect(() => {
@@ -1553,7 +1560,7 @@ export function SettingsDrawer({
             </div>
             <div className="setting-row">
               <div className="setting-text">
-                <div className="setting-title">同屏预设</div>
+                <div className="setting-title">分屏预设</div>
                 <div className="setting-sub">
                   为独立游戏配置handler、双人分屏方向与启动策略
                 </div>
@@ -1590,7 +1597,7 @@ export function SettingsDrawer({
             <div className="setting-row">
               <div className="setting-text">
                 <div className="setting-title">GameDeck 辅助工具</div>
-                <div className="setting-sub">获取封面和同屏预设handler</div>
+                <div className="setting-sub">获取封面和分屏预设handler</div>
               </div>
               <button
                 className="btn auxiliary-tool-btn"
@@ -1868,19 +1875,67 @@ export function SettingsDrawer({
               </>
             ) : null}
             {data.config.sideCardMode === 'music' ? (
-              <div className="setting-row">
-                <div className="setting-text">
-                  <div className="setting-title">自动播放</div>
-                  <div className="setting-sub">
-                    启动 GameDeck 后自动播放；游戏退出返回大厅后继续播放
+              <>
+                <div className="setting-row">
+                  <div className="setting-text">
+                    <div className="setting-title">自动播放</div>
+                    <div className="setting-sub">
+                      启动 GameDeck 后自动播放；游戏退出返回大厅后继续播放
+                    </div>
                   </div>
+                  <SettingSwitch
+                    checked={data.config.musicAutoplay === true}
+                    onChange={onSetMusicAutoplay}
+                    ariaLabel="自动播放"
+                  />
                 </div>
-                <SettingSwitch
-                  checked={data.config.musicAutoplay === true}
-                  onChange={onSetMusicAutoplay}
-                  ariaLabel="自动播放"
-                />
-              </div>
+                <div className="setting-row">
+                  <div className="setting-text">
+                    <div className="setting-title">自动暂停</div>
+                    <div className="setting-sub">
+                      启动游戏时暂停音乐；关闭后启动游戏仍会继续播放
+                    </div>
+                  </div>
+                  <SettingSwitch
+                    checked={data.config.musicAutoPause !== false}
+                    onChange={onSetMusicAutoPause}
+                    ariaLabel="自动暂停"
+                  />
+                </div>
+                <div className="setting-row">
+                  <div className="setting-text">
+                    <div className="setting-title">
+                      <span>音乐音量</span> · {musicVolume}%
+                    </div>
+                    <div className="setting-sub">0–100%，拖动或使用方向键调节</div>
+                  </div>
+                  <SettingSlider
+                    value={musicVolume}
+                    min={0}
+                    max={100}
+                    step={1}
+                    onChange={onSetMusicVolume}
+                    ariaLabel="音乐音量"
+                    ariaValueText={`${musicVolume}%`}
+                  />
+                </div>
+                <div className="setting-row">
+                  <div className="setting-text">
+                    <div className="setting-title">打开音乐文件夹</div>
+                    <div className="setting-sub">
+                      打开游戏库根目录下的 music 文件夹；不存在时自动创建
+                    </div>
+                  </div>
+                  <button
+                    className="btn"
+                    type="button"
+                    data-focusable
+                    onClick={onOpenMusicFolder}
+                  >
+                    <Icon name="folder" /> 打开文件夹
+                  </button>
+                </div>
+              </>
             ) : null}
             <div className="setting-row">
               <div className="setting-text">

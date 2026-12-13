@@ -128,7 +128,7 @@ namespace GameDeck.CoopHost
                 string runtimeHandler = Path.Combine(handlerDirectory, "GameDeck.js");
                 if (!File.Exists(runtimeHandler))
                 {
-                    throw new InvalidOperationException("同屏处理器尚未准备。");
+                    throw new InvalidOperationException("分屏handler尚未准备。");
                 }
 
                 foreach (string stale in Directory.GetFiles(handlerDirectory, "*.js"))
@@ -144,13 +144,13 @@ namespace GameDeck.CoopHost
                 if (game == null)
                 {
                     throw new InvalidOperationException(
-                        "同屏处理器与游戏可执行文件不匹配。");
+                        "分屏handler与游戏可执行文件不匹配。");
                 }
 
                 if (game.MaxPlayers < 2)
                 {
                     throw new InvalidOperationException(
-                        "该同屏处理器不支持至少两名玩家。");
+                        "该分屏handler不支持至少两名玩家。");
                 }
 
                 UserGameInfo userGame = new UserGameInfo();
@@ -182,7 +182,7 @@ namespace GameDeck.CoopHost
                 gameHandler = GameProfile.I_GameHandler;
                 if (gameHandler == null)
                 {
-                    throw new InvalidOperationException("Nucleus 未能创建同屏会话。");
+                    throw new InvalidOperationException("Nucleus 未能创建分屏会话。");
                 }
 
                 gameHandler.Ended += () =>
@@ -591,21 +591,21 @@ namespace GameDeck.CoopHost
                 File.ReadAllText(args[index + 1]));
             if (value == null)
             {
-                throw new ArgumentException("同屏预设无法读取。");
+                throw new ArgumentException("分屏预设无法读取。");
             }
             if (string.IsNullOrWhiteSpace(value.GameId) ||
                 string.IsNullOrWhiteSpace(value.GamePath))
             {
-                throw new ArgumentException("同屏预设缺少游戏身份或路径。");
+                throw new ArgumentException("分屏预设缺少游戏身份或路径。");
             }
             if (value.Layout != "left-right" &&
                 value.Layout != "top-bottom")
             {
-                throw new ArgumentException("同屏预设的分屏方向无效。");
+                throw new ArgumentException("分屏预设的分屏方向无效。");
             }
             if (value.Players == null || value.Players.Count != 2)
             {
-                throw new ArgumentException("同屏预设必须包含两名玩家。");
+                throw new ArgumentException("分屏预设必须包含两名玩家。");
             }
             foreach (CoopPlayer player in value.Players)
             {

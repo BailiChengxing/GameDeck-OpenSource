@@ -30,7 +30,7 @@ async function main() {
       const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
       const rows = [...document.querySelectorAll('.setting-row')];
       const mame = rows.findIndex((row) => row.textContent.includes('MAME 显示方式'));
-      const coop = rows.findIndex((row) => row.textContent.includes('同屏预设'));
+      const coop = rows.findIndex((row) => row.textContent.includes('分屏预设'));
       const mapping = rows.findIndex((row) => row.textContent.includes('手柄映射'));
       const coopRow = rows[coop];
       if (!coopRow) {

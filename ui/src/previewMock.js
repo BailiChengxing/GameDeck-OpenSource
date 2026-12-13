@@ -143,6 +143,8 @@ const MOCK = {
     clockSoundName: '默认铃声',
     clockSoundCustom: false,
     musicAutoplay: false,
+    musicAutoPause: true,
+    musicVolume: 70,
     flashLauncher: 'ruffle',
     mameDisplayMode: 'ask',
     showPowerMenu: true,
@@ -248,7 +250,7 @@ const MOCK = {
     {
       id: 'com.gamedeck.preview.japanese',
       name: '日本語インターフェース',
-      version: '1.3.2',
+      version: '1.3.3',
       apiVersion: 3,
       description: 'GameDeck の完全な日本語インターフェースです。',
       author: 'GameDeck',
@@ -442,6 +444,18 @@ export function installMockApi(params) {
       MOCK.config.musicAutoplay = !!enabled;
       return MOCK;
     },
+    setMusicAutoPause: async (enabled) => {
+      MOCK.config.musicAutoPause = enabled !== false;
+      return MOCK;
+    },
+    setMusicVolume: async (volume) => {
+      MOCK.config.musicVolume = Math.min(
+        100,
+        Math.max(0, Math.round(Number(volume) || 0)),
+      );
+      return MOCK;
+    },
+    openMusicFolder: async () => ({ path: 'D:\\GameSpace\\游戏库\\music', created: false }),
     setFlashLauncher: async (mode) => {
       MOCK.config.flashLauncher = mode;
       return MOCK;

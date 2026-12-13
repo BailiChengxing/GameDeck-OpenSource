@@ -148,6 +148,8 @@ export function useCountdown({ active, minutes, soundUrl, onError }) {
 export function useMusicPlayer({
   active,
   autoplay,
+  autoPause,
+  volume,
   refreshToken,
   listMusic,
   onError,
@@ -158,7 +160,10 @@ export function useMusicPlayer({
   const loopModeRef = useRef('all');
   const playIndexRef = useRef(null);
   const errorRef = useRef(onError);
-  const autoplayRef = useRef(autoplay === true);
+  const autoPauseRef = useRef(autoPause !== false);
+  const volumeRef = useRef(
+    Math.min(100, Math.max(0, Math.round(Number(volume) || 0))) / 100,
+  );
   const autoStartedRef = useRef(false);
   const resumeAfterGameRef = useRef(false);
   const [tracks, setTracks] = useState([]);
@@ -177,15 +182,24 @@ export function useMusicPlayer({
 
   useEffect(() => {
     const enabled = autoplay === true;
-    autoplayRef.current = enabled;
     if (!enabled) {
       autoStartedRef.current = false;
-      resumeAfterGameRef.current = false;
     }
   }, [autoplay]);
 
   useEffect(() => {
+    autoPauseRef.current = autoPause !== false;
+  }, [autoPause]);
+
+  useEffect(() => {
+    const next = Math.min(100, Math.max(0, Math.round(Number(volume) || 0))) / 100;
+    volumeRef.current = next;
+    if (audioRef.current) audioRef.current.volume = next;
+  }, [volume]);
+
+  useEffect(() => {
     const audio = new Audio();
+    audio.volume = volumeRef.current;
     audio.preload = 'metadata';
     audioRef.current = audio;
     const onPlay = () => setPlaying(true);
@@ -405,17 +419,21 @@ export function useMusicPlayer({
   }, [playIndex]);
 
   const pauseForGame = useCallback(() => {
+    if (!autoPauseRef.current) {
+      resumeAfterGameRef.current = false;
+      return;
+    }
     const audio = audioRef.current;
     if (!audio || audio.paused) {
       resumeAfterGameRef.current = false;
       return;
     }
-    resumeAfterGameRef.current = autoplayRef.current === true;
+    resumeAfterGameRef.current = true;
     audio.pause();
   }, []);
 
   const resumeAfterGame = useCallback(() => {
-    if (!autoplayRef.current || !resumeAfterGameRef.current) return;
+    if (!resumeAfterGameRef.current) return;
     resumeAfterGameRef.current = false;
     const audio = audioRef.current;
     const track = tracksRef.current[indexRef.current];

@@ -5290,7 +5290,7 @@ body.pad-mode .ruffle-tool:focus {
   padding-top: 4px;
 }
 
-/* Same-screen presets */
+/* Split-screen presets */
 .coop-runtime-pill {
   flex: none;
   padding: 8px 12px;

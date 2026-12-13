@@ -26,6 +26,7 @@ const {
   ConfigStore,
   defaults,
   normalizeCursorSize,
+  normalizeMusicVolume,
 } = require('./lib/config');
 const {
   normalizeResourceMode,
@@ -68,7 +69,12 @@ const {
 } = require('./lib/icons');
 const { stopWorker: stopWindowsIconWorker } = require('./lib/windows-icon');
 const { launchGame, resolveShortcut } = require('./lib/launcher');
-const { MUSIC_EXTENSIONS, mediaTypeFor, scanMusic } = require('./lib/music');
+const {
+  MUSIC_EXTENSIONS,
+  ensureMusicDirectory,
+  mediaTypeFor,
+  scanMusic,
+} = require('./lib/music');
 const {
   normalizeProfile,
   padActiveInputs,
@@ -1636,6 +1642,8 @@ function buildCachedState() {
       sideCardMode: cfg.sideCardMode,
       countdownMinutes: cfg.countdownMinutes,
       musicAutoplay: cfg.musicAutoplay === true,
+      musicAutoPause: cfg.musicAutoPause !== false,
+      musicVolume: normalizeMusicVolume(cfg.musicVolume),
       ...clockSound,
       flashLauncher: cfg.flashLauncher || 'ruffle',
       mameDisplayMode: cfg.mameDisplayMode || 'ask',
@@ -2084,6 +2092,8 @@ async function buildState(onProgress, options = {}) {
       sideCardMode: cfg.sideCardMode,
       countdownMinutes: cfg.countdownMinutes,
       musicAutoplay: cfg.musicAutoplay === true,
+      musicAutoPause: cfg.musicAutoPause !== false,
+      musicVolume: normalizeMusicVolume(cfg.musicVolume),
       ...clockSound,
       flashLauncher: cfg.flashLauncher || 'ruffle',
       mameDisplayMode: cfg.mameDisplayMode || 'ask',
@@ -2233,7 +2243,7 @@ function updateCoopState() {
 
 async function resolveCoopExecutable(game) {
   if (game.category !== 'indie') {
-    throw new Error('同屏启动目前只支持“独立游戏”分类。');
+    throw new Error('分屏启动目前只支持“独立游戏”分类。');
   }
   const override = store.get().games[game.id]?.launchPath;
   if (override && path.extname(override).toLowerCase() === '.exe') {
@@ -2242,7 +2252,7 @@ async function resolveCoopExecutable(game) {
   }
   if (game.kind === 'exe') {
     if (path.extname(game.path).toLowerCase() !== '.exe') {
-      throw new Error('同屏启动需要 EXE 游戏。');
+      throw new Error('分屏启动需要 EXE 游戏。');
     }
     return game.path;
   }
@@ -2255,7 +2265,7 @@ async function resolveCoopExecutable(game) {
       return shortcut.target;
     }
   }
-  throw new Error('同屏启动只支持直接启动的 EXE 或 EXE 快捷方式。');
+  throw new Error('分屏启动只支持直接启动的 EXE 或 EXE 快捷方式。');
 }
 
 function coopTargetDisplay() {
@@ -2275,10 +2285,10 @@ function coopTargetDisplay() {
 function coopLaunchState(gameId, controllerCount = 0) {
   const game = gamePayload(gameId);
   if (game.category !== 'indie') {
-    return { available: false, reason: '同屏启动只支持独立游戏。' };
+    return { available: false, reason: '分屏启动只支持独立游戏。' };
   }
   const preset = publicCoopPresets()[gameId];
-  if (!preset) return { available: false, reason: '尚未配置同屏预设。' };
+  if (!preset) return { available: false, reason: '尚未配置分屏预设。' };
   return launchAvailability({
     preset,
     display: coopTargetDisplay(),
@@ -2368,12 +2378,12 @@ function handleCoopHostLine(session, line) {
   } else if (event.event === 'ended') {
     finishCoopSession(session);
   } else if (event.event === 'error') {
-    finishCoopSession(session, new Error(event.message || '同屏启动失败。'));
+    finishCoopSession(session, new Error(event.message || '分屏启动失败。'));
   }
 }
 
 async function startCoopSession(gameId, controllerCount = 0, returnContext = null) {
-  if (coopSession) throw new Error('已有同屏会话正在运行。');
+  if (coopSession) throw new Error('已有分屏会话正在运行。');
   if (running.size || rufflePlayers.size) {
     throw new Error('请先关闭正在运行的游戏。');
   }
@@ -2381,9 +2391,9 @@ async function startCoopSession(gameId, controllerCount = 0, returnContext = nul
   const availability = coopLaunchState(gameId, controllerCount);
   if (!availability.available) throw new Error(availability.reason);
   const preset = publicCoopPresets()[gameId];
-  if (!preset) throw new Error('同屏预设不存在。');
+  if (!preset) throw new Error('分屏预设不存在。');
   if (!coopRuntimeReady()) {
-    throw new Error('同屏运行组件缺失，请重新解压完整绿色包。');
+    throw new Error('分屏运行组件缺失，请重新解压完整绿色包。');
   }
   const executable = await resolveCoopExecutable(game);
   prepareCoopDataDirectories();
@@ -2468,7 +2478,7 @@ async function startCoopSession(gameId, controllerCount = 0, returnContext = nul
     else {
       finishCoopSession(
         session,
-        new Error(`同屏宿主已退出（代码 ${code ?? 'unknown'}）。`),
+        new Error(`分屏宿主已退出（代码 ${code ?? 'unknown'}）。`),
       );
     }
     fs.rmSync(presetFile, { force: true });
@@ -3510,8 +3520,9 @@ async function doLaunch(
   requestedVolume,
   requestedMameMode,
   requestedReturnContext,
+  preserveLobbyAudio = false,
 ) {
-  if (coopSession) throw new Error('请先等待当前同屏会话结束。');
+  if (coopSession) throw new Error('请先等待当前分屏会话结束。');
   let g = gamePayload(id);
   if (g._cachedCatalog) {
     await startStartupScan();
@@ -3611,7 +3622,11 @@ async function doLaunch(
   }
   if (result.mode !== 'ruffle') {
     if (isLowResourceMode() && result.child) {
-      scheduleLobbySuspension(result.child, requestedReturnContext, 'game');
+      if (preserveLobbyAudio) {
+        if (win && !win.isDestroyed()) win.minimize();
+      } else {
+        scheduleLobbySuspension(result.child, requestedReturnContext, 'game');
+      }
     } else if (win && !win.isDestroyed()) {
       win.minimize();
     }
@@ -3631,7 +3646,7 @@ function registerIpc() {
     const game = gamePayload(gameId);
     const executable = await resolveCoopExecutable(game);
     const result = await dialog.showOpenDialog(win, {
-      title: '导入同屏处理器',
+      title: '导入分屏handler',
       filters: [{ name: 'Nucleus handler', extensions: ['js'] }],
       properties: ['openFile'],
       ...(auxiliaryDownloadDirectory(AUXILIARY_TOOLS)
@@ -3692,14 +3707,14 @@ function registerIpc() {
     const id = String(gameId || '');
     const game = gamePayload(id);
     if (game.category !== 'indie') {
-      throw new Error('同屏预设只支持独立游戏。');
+      throw new Error('分屏预设只支持独立游戏。');
     }
     const preset = store.get().coopPresets?.[id];
-    if (!preset?.handler) throw new Error('请先导入有效的同屏处理器。');
+    if (!preset?.handler) throw new Error('请先导入有效的分屏handler。');
     const handlerSource = coopHandlerSourcePath(id);
     const stat = fs.statSync(handlerSource, { throwIfNoEntry: false });
     if (!stat?.isFile() || path.extname(handlerSource).toLowerCase() !== '.js') {
-      throw new Error('同屏处理器文件不存在。');
+      throw new Error('分屏handler文件不存在。');
     }
     const error = await shell.openPath(handlerSource);
     if (error) throw new Error(error);
@@ -3710,12 +3725,12 @@ function registerIpc() {
     const gameId = String(payload?.gameId || '');
     const game = gamePayload(gameId);
     if (game.category !== 'indie') {
-      throw new Error('同屏预设只支持独立游戏。');
+      throw new Error('分屏预设只支持独立游戏。');
     }
     const previous = store.get().coopPresets?.[gameId];
     const handlerSource = coopHandlerSourcePath(gameId);
     if (!previous?.handler || !fs.existsSync(handlerSource)) {
-      throw new Error('请先导入有效的同屏处理器。');
+      throw new Error('请先导入有效的分屏handler。');
     }
     const layout = COOP_LAYOUTS.has(payload?.layout)
       ? payload.layout
@@ -3743,7 +3758,7 @@ function registerIpc() {
   ipcMain.handle('coop:deletePreset', (_event, gameId) => {
     const id = String(gameId || '');
     if (coopSession?.gameId === id) {
-      throw new Error('同屏会话运行期间不能删除预设。');
+    throw new Error('分屏会话运行期间不能删除预设。');
     }
     const preset = store.get().coopPresets?.[id];
     store.update((data) => {
@@ -4556,6 +4571,22 @@ function registerIpc() {
     return updatePublicConfig({ musicAutoplay: autoplay });
   });
 
+  ipcMain.handle('settings:setMusicAutoPause', (_e, enabled) => {
+    const autoPause = enabled !== false;
+    store.update((config) => {
+      config.musicAutoPause = autoPause;
+    });
+    return updatePublicConfig({ musicAutoPause: autoPause });
+  });
+
+  ipcMain.handle('settings:setMusicVolume', (_e, value) => {
+    const volume = normalizeMusicVolume(value);
+    store.update((config) => {
+      config.musicVolume = volume;
+    });
+    return updatePublicConfig({ musicVolume: volume });
+  });
+
   ipcMain.handle('settings:setFlashLauncher', (_e, mode) => {
     const safe = ['flash', 'ruffle', 'ruffle-desktop', 'ask'].includes(mode)
       ? mode
@@ -4719,6 +4750,7 @@ function registerIpc() {
       payload && payload.volume,
       payload && payload.mameDisplayMode,
       payload && payload.returnContext,
+      payload && payload.preserveLobbyAudio === true,
     );
   });
 
@@ -4904,6 +4936,13 @@ function registerIpc() {
         padActiveInputs(safePads[1]),
       ]);
     }
+  });
+
+  ipcMain.handle('music:openFolder', async () => {
+    const result = ensureMusicDirectory(store.get().libraryRoot);
+    const error = await shell.openPath(result.path);
+    if (error) throw new Error(error);
+    return result;
   });
 
   ipcMain.handle('game:setTags', (_e, payload) => {

@@ -85,9 +85,9 @@ export function CoopPresetPage({
         return;
       }
       await onCommitHandler(selectedGame.id, preview.filePath);
-      setMessage('已引用原目录中的同屏handler。');
+      setMessage('已引用原目录中的分屏handler。');
     } catch (error) {
-      setMessage(error?.message || '导入同屏handler失败。');
+      setMessage(error?.message || '导入分屏handler失败。');
     } finally {
       setBusy(false);
     }
@@ -99,9 +99,9 @@ export function CoopPresetPage({
     try {
       await onCommitHandler(selectedGame.id, replacement.filePath);
       setReplacement(null);
-      setMessage('已改用新目录中的同屏handler。');
+      setMessage('已改用新目录中的分屏handler。');
     } catch (error) {
-      setMessage(error?.message || '更新同屏handler失败。');
+      setMessage(error?.message || '更新分屏handler失败。');
     } finally {
       setBusy(false);
     }
@@ -114,7 +114,7 @@ export function CoopPresetPage({
     try {
       await onOpenHandler(selectedGame.id);
     } catch (error) {
-      setMessage(error?.message || '无法打开同屏handler。');
+      setMessage(error?.message || '无法打开分屏handler。');
     } finally {
       setBusy(false);
     }
@@ -126,26 +126,26 @@ export function CoopPresetPage({
     setMessage('');
     try {
       await onSave(selectedGame.id, draft);
-      setMessage('同屏预设已保存。');
+      setMessage('分屏预设已保存。');
     } catch (error) {
-      setMessage(error?.message || '保存同屏预设失败。');
+      setMessage(error?.message || '保存分屏预设失败。');
     } finally {
       setBusy(false);
     }
   };
 
   return (
-    <section className="cm-page coop-page" aria-label="同屏预设">
+    <section className="cm-page coop-page" aria-label="分屏预设">
       <header className="cm-head">
         <button className="btn" data-focusable tabIndex={-1} onClick={onClose}>
           <Icon name="back" /> 返回设置
         </button>
         <div className="cm-title-block">
-          <h2>同屏预设</h2>
+          <h2>分屏预设</h2>
           <p>为独立游戏配置handler、双人布局和游戏卡片启动策略。</p>
         </div>
         <div className={`coop-runtime-pill ${runtimeReady ? 'ok' : 'err'}`}>
-          {runtimeReady ? '同屏运行组件正常' : '同屏运行组件缺失'}
+          {runtimeReady ? '分屏运行组件正常' : '分屏运行组件缺失'}
         </div>
       </header>
       <div className="coop-layout">
@@ -196,13 +196,13 @@ export function CoopPresetPage({
             <div className="cm-empty">
               <Icon name="gamepad" />
               <strong>选择一个独立游戏</strong>
-              <span>每款游戏只能保存一套同屏预设。</span>
+              <span>每款游戏只能保存一套分屏预设。</span>
             </div>
           ) : (
             <>
               <div className="coop-editor-head">
                 <div>
-                  <span>同屏预设</span>
+                  <span>分屏预设</span>
                   <h3 data-i18n-skip="true">{selectedGame.name}</h3>
                 </div>
                 <div className="coop-handler-actions">
@@ -395,9 +395,9 @@ export function CoopPresetPage({
               className="modal coop-confirm"
               role="dialog"
               aria-modal="true"
-              aria-label="更换同屏handler"
+              aria-label="更换分屏handler"
             >
-              <h2>更换同屏handler？</h2>
+              <h2>更换分屏handler？</h2>
               <p>
                 将改为引用新的handler，替换「
                 {replacement.existingHandler?.gameName || '未知'}」，
@@ -486,13 +486,13 @@ export function CoopProgressDialog({ state, onCancel, onClose }) {
           className={`modal coop-progress ${error ? 'error' : ''}`}
           role="dialog"
           aria-modal="true"
-          aria-label={error ? '同屏启动失败' : '正在启动同屏游戏'}
+          aria-label={error ? '分屏启动失败' : '正在启动分屏游戏'}
         >
           <div className="coop-spinner" aria-hidden="true" />
-          <h2>{error ? '同屏启动失败' : '正在启动同屏游戏'}</h2>
+          <h2>{error ? '分屏启动失败' : '正在启动分屏游戏'}</h2>
           <p>
             {error
-              ? state.message || '无法启动同屏会话。'
+              ? state.message || '无法启动分屏会话。'
               : state.stage === 'ready'
                 ? '两个游戏窗口已就绪。'
                 : '正在创建实例、分配手柄并安排窗口…'}

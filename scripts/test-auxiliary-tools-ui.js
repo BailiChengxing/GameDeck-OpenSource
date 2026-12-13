@@ -62,13 +62,13 @@ async function main() {
   const passed =
     available.sectionFound &&
     available.belowArcadeInput === true &&
-    available.description === '获取封面和同屏预设handler' &&
+    available.description === '获取封面和分屏预设handler' &&
     available.buttonText === '打开工具' &&
     available.disabled === false &&
     available.focusable === true &&
     missing.sectionFound &&
     missing.belowArcadeInput === true &&
-    missing.description === '获取封面和同屏预设handler' &&
+    missing.description === '获取封面和分屏预设handler' &&
     missing.buttonText === '打开工具' &&
     missing.disabled === true &&
     missing.focusable === false &&
