@@ -1,4 +1,6 @@
-# GameDeck · 游戏大厅
+# GameDeck - 一款为大屏设备打造的游戏启动器
+
+[GameDeck 官网]("https://game.bailichengxing.tech/GameDeck/")
 
 Windows 电视端游戏启动器，面向手柄优先的本地游戏浏览与启动。集中管理独立游戏、Flash 小游戏和快捷方式，支持分类标签、收藏、搜索、Ruffle、语言包插件、设备电量、游戏计时、倒计时、音乐播放器和绿色免安装运行。
 
